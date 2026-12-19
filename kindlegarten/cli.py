@@ -41,14 +41,16 @@ KINDL_SOURCE = (
     "defb9e1647096013c94067e8eaea43dd1d7289afa7c953029f18e0c010675a4e",
 )
 DEDRM_SOURCE = (
-    "https://github.com/Satsuoni/DeDRM_tools/releases/download/v10.0.35/DeDRM_tools.zip",
-    "5c85cce954b17836c2b421d6ae8b313f0aaeb190a9a3f81881636dbc80e25bc3",
+    "https://github.com/Satsuoni/DeDRM_tools/releases/download/v10.0.36/DeDRM_tools.zip",
+    "ad41d65338367131ec3e9f96cb552d3f695998f57bbf792bb5a4de55c6e84992",
 )
+DEDRM_PLUGIN_DIGEST = "2e200e7e4da76a71d8b19845b526078b72dbe46a4855093b455597482a790b5e"
 KFX_SOURCE = (
     "https://plugins.calibre-ebook.com/291290.zip",
     "338809c18e5f9bb721dc3570a64cf6f7add4a1711c8183e6179e90fcbadf3c1d",
 )
 PLUGINS = ("KFX Input.zip", "DeDRM.zip")
+PLUGIN_DIGESTS = {"KFX Input.zip": KFX_SOURCE[1], "DeDRM.zip": DEDRM_PLUGIN_DIGEST}
 SOURCES = ("amazon", "comipo", "dlsite")
 CALIBRE_URL = "https://calibre-ebook.com/download"
 CALIBRE_TOOLS = ("calibre-debug", "calibre-customize", "ebook-convert")
@@ -195,7 +197,10 @@ def configure_calibre(plugin_dir, config_dir):
 
 
 def setup_ready():
-    plugins = all((RUNTIME / filename).is_file() for filename in PLUGINS)
+    plugins = all(
+        (RUNTIME / filename).is_file() and sha256(RUNTIME / filename) == PLUGIN_DIGESTS[filename]
+        for filename in PLUGINS
+    )
     return plugins and (getattr(sys, "frozen", False) or (RUNTIME / VENV_PYTHON).is_file())
 
 

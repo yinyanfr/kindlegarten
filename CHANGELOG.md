@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.1 - 2026-12-19
+
+### Fixed
+
+- Update DeDRM Tools to 10.0.36 for Calibre 9.20 compatibility and refresh outdated plugin bundles before Kindle conversion.
+
 ## 0.6.0 - 2026-11-26
 
 ### Added

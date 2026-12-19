@@ -17,6 +17,22 @@ from kindlegarten.network import proxy_address, using_proxy
 from kindlegarten.progress import DownloadCancelled
 
 
+class SetupPluginTest(TestCase):
+    def test_setup_ready_rejects_outdated_plugin_bundles(self):
+        with TemporaryDirectory() as temporary:
+            runtime = Path(temporary)
+            digests = {name: sha256(b"current").hexdigest() for name in cli.PLUGINS}
+            for name in cli.PLUGINS:
+                (runtime / name).write_bytes(b"current")
+            python = runtime / cli.VENV_PYTHON
+            python.parent.mkdir(parents=True)
+            python.touch()
+            with patch.object(cli, "RUNTIME", runtime, create=True), patch.object(cli, "PLUGIN_DIGESTS", digests):
+                self.assertTrue(cli.setup_ready())
+                (runtime / "DeDRM.zip").write_bytes(b"old")
+                self.assertFalse(cli.setup_ready())
+
+
 class UnifiedProviderTest(TestCase):
     def test_aliases_and_old_product_links_route_to_dlsite(self):
         with TemporaryDirectory() as temporary, patch.dict("os.environ", {"KINDLEGARTEN_DATA_DIR": temporary}):
